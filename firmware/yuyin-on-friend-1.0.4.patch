@@ -748,3 +748,18 @@ index 0000000..65f07ab
 +}
 +SYS_INIT(crash_init, APPLICATION, 99);
 +#endif
+diff --git a/src/lib/battery/battery.c b/src/lib/battery/battery.c
+index 0000000..1111111 100644
+--- a/src/lib/battery/battery.c
++++ b/src/lib/battery/battery.c
+@@ -233,7 +233,9 @@ int battery_init()
+         return -EIO;
+     }
+ 
+-    ret |= gpio_pin_configure(gpio_battery_dev, GPIO_BATTERY_CHARGING_ENABLE, GPIO_OUTPUT | GPIO_ACTIVE_LOW);
++    // P0.17 is wired to BQ25101 /CHG (open-drain) and the charge LED cathode;
++    // driving it as OUTPUT | ACTIVE_LOW keeps the charge LED on permanently while USB 5V is present.
++    ret |= gpio_pin_configure(gpio_battery_dev, GPIO_BATTERY_CHARGING_ENABLE, GPIO_INPUT | GPIO_ACTIVE_LOW);
+     ret |= gpio_pin_configure(gpio_battery_dev, GPIO_BATTERY_READ_ENABLE, GPIO_OUTPUT | GPIO_ACTIVE_LOW);
+     ret |= gpio_pin_configure(gpio_battery_dev, GPIO_BATTERY_CHARGE_SPEED, GPIO_OUTPUT | GPIO_ACTIVE_LOW);
+ 
